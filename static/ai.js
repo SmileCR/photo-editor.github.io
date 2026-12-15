@@ -1,10 +1,14 @@
 let sessionPromise;
 async function loadModel(){
  const cache=self.caches?await caches.open('model-v1').catch(()=>null):null;
- let r=cache&&await cache.match('model.onnx');
- if(!r){r=await fetch('model.onnx');if(!r.ok)throw Error('Модель не завантажилася');if(cache)await cache.put('model.onnx',r.clone()).catch(()=>{})}
+ let r=cache&&await cache.match('model.onnx'),buf;
+ if(r)buf=await r.arrayBuffer();
+ else{const resp=await fetch('model.onnx');if(!resp.ok)throw Error('Модель не завантажилася. Перевірте інтернет.');
+  const total=+resp.headers.get('content-length')||0,rd=resp.body.getReader(),parts=[];let got=0;
+  for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;if(total)self.onModelProgress?.(Math.min(99,Math.round(100*got/total)))}
+  const blob=new Blob(parts);if(cache)await cache.put('model.onnx',new Response(blob)).catch(()=>{});buf=await blob.arrayBuffer()}
  ort.env.wasm.wasmPaths=new URL('ort/',location.href).href;ort.env.wasm.numThreads=1;ort.env.wasm.proxy=true;
- return ort.InferenceSession.create(new Uint8Array(await r.arrayBuffer()))}
+ return ort.InferenceSession.create(new Uint8Array(buf))}
 async function predict(img){
  sessionPromise??=loadModel().catch(e=>{sessionPromise=null;throw e});
  const s=await sessionPromise,S=1024,N=S*S,c=Object.assign(document.createElement('canvas'),{width:S,height:S}),x=c.getContext('2d');
