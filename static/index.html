@@ -10,7 +10,7 @@ button,select,.file{font:inherit;color:inherit;min-height:42px;padding:0 14px;bo
 [aria-pressed=true]{background:var(--tint);border-color:var(--o);color:var(--o);font-weight:600}
 .primary{background:linear-gradient(135deg,var(--o2),var(--o));border-color:transparent;color:#fff;font-weight:600;box-shadow:0 6px 18px #ff6a0055}
 nav{grid-column:1;grid-row:2;display:flex;flex-direction:column;gap:8px;padding:12px 8px;justify-content:center}
-#thumbs{display:flex;gap:6px;overflow-x:auto}#thumbs:empty{display:none}#thumbs img{flex:none;width:40px;height:40px;object-fit:cover;border-radius:12px;border:2px solid transparent;cursor:pointer;background:var(--card)}#thumbs img.on{border-color:var(--o)}
+#thumbs{display:flex;gap:6px;overflow-x:auto}#thumbs:empty{display:none}.thumb{position:relative;flex:none;width:40px;height:40px;border-radius:12px;cursor:pointer}.thumb img{display:block;width:100%;height:100%;object-fit:cover;border-radius:12px;border:2px solid transparent;background:var(--card)}.thumb.on img{border-color:var(--o)}.thumb-remove{position:absolute;top:2px;right:2px;width:22px;height:22px;min-height:22px;padding:0;border:2px solid var(--card);border-radius:50%;background:#fff;color:#3d4652;font-size:15px;line-height:1;box-shadow:0 3px 10px #12182140;opacity:0;transform:scale(.85);transition:opacity .15s ease,transform .15s ease;z-index:2}.thumb:hover .thumb-remove,.thumb:focus-within .thumb-remove{opacity:1;transform:scale(1)}@media(hover:none),(pointer:coarse){.thumb-remove{opacity:1;transform:scale(1);width:24px;height:24px;min-height:24px}}
 main{grid-column:2;grid-row:2;overflow:auto;display:flex;padding:12px 12px 76px;min-width:0;min-height:0}
 canvas#view{margin:auto;flex:none;touch-action:none;cursor:crosshair;border-radius:16px;box-shadow:var(--sh);background:repeating-conic-gradient(var(--c1) 0 25%,var(--c2) 0 50%) 0/20px 20px}
 @keyframes glow{50%{box-shadow:0 0 0 5px #ff6a0055,var(--sh)}}body.busy #view{animation:glow 1.3s ease-in-out infinite}
@@ -86,7 +86,9 @@ const schedule=()=>raf||(raf=requestAnimationFrame(()=>{raf=0;render()}));
 function render(){if(!cur)return;const{width:w,height:h}=cur.img;view.width=w;view.height=h;ctx.drawImage(compose(cur),0,0);
  const[a,b,c,d]=box(cur);ctx.fillStyle='#0008';ctx.beginPath();ctx.rect(0,0,w,h);ctx.rect(a,b,c,d);ctx.fill('evenodd');if(wipeOn){const k=$('wipe').value/100*w;ctx.save();ctx.beginPath();ctx.rect(0,0,k,h);ctx.clip();ctx.clearRect(0,0,w,h);ctx.drawImage(cur.img,0,0);ctx.restore();ctx.fillStyle='#fff';ctx.fillRect(k-2,0,4,h)}size();if(!last)preview()}
 function fit(){if(!cur)return;const m=view.parentElement;z=Math.min(1,(m.clientWidth-24)/cur.img.width,(m.clientHeight-84)/cur.img.height);size()}
-function select(it){cur=it;document.querySelector("footer").hidden=false;view.hidden=false;$('empty').hidden=true;for(const i of items)i.thumb.className=i===it?'on':'';render();fit();say(it.state)}
+function select(it){cur=it;document.querySelector("footer").hidden=false;view.hidden=false;$('empty').hidden=true;for(const i of items)i.thumb.className=i===it?'thumb on':'thumb';render();fit();say(it.state)}
+function removeItem(it){const index=items.indexOf(it);items.splice(index,1);it.thumb.remove();if(it.thumbUrl)URL.revokeObjectURL(it.thumbUrl);if(cur===it){cur=null;if(items.length){select(items[Math.min(index,items.length-1)])}else{view.hidden=true;$('empty').hidden=false;document.querySelector('footer').hidden=true;$('wipe').hidden=true;wipeOn=false;$('ring').hidden=true;say('Фото видалено. Додайте нове фото.')}}
+}
 function process(it){const status=t=>{it.state=t;if(it===cur)say(t)};status('У черзі на обробку…');
  queue=queue.then(async()=>{document.body.classList.add('busy');self.onModelProgress=p=>status('Завантажую модель: '+p+'% (лише вперше)');status('Прибираю фон… перший запуск триває довше.');
   try{const m=await predict(it.img),t=make(it.mask.width,it.mask.height).getContext('2d');
@@ -94,8 +96,11 @@ function process(it){const status=t=>{it.state=t;if(it===cur)say(t)};status('У 
    remember(it);it.ai=a;it.done=true;put(it,a);status('Готово')}
   catch(e){status('Не вдалося обробити фото. '+(/memory|alloc|buffer|abort|\d{6,}/i.test(String(e.message||e))?'Не вистачило пам’яті: закрийте інші вкладки або спробуйте на комп’ютері.':String(e.message||e)))}document.body.classList.remove('busy');setTimeout(()=>$('toast').hidden=true,2500)})}
 async function addFiles(files){for(const file of[...files]){let img;try{img=await createImageBitmap(file);if(img.width*img.height>16e6){const k=Math.sqrt(16e6/(img.width*img.height));img=await createImageBitmap(file,{resizeWidth:Math.floor(img.width*k),resizeHeight:Math.floor(img.height*k),resizeQuality:'high'});setTimeout(()=>say('Фото дуже велике: зменшено до '+img.width+'×'+img.height+', інакше телефон не впорається.'),400)}}catch{say('Не читається: '+file.name);continue}
- const it={file,img,mask:make(img.width,img.height),undo:[],redo:[],thumb:new Image()};mctx(it).fillRect(0,0,img.width,img.height);
- it.thumb.src=URL.createObjectURL(file);it.thumb.alt=file.name;it.thumb.onclick=()=>select(it);$('thumbs').append(it.thumb);items.push(it);process(it);select(it)}}
+ const it={file,img,mask:make(img.width,img.height),undo:[],redo:[]};mctx(it).fillRect(0,0,img.width,img.height);
+ const thumbUrl=URL.createObjectURL(file);const thumb=document.createElement('div');thumb.className='thumb';const imgEl=new Image();imgEl.src=thumbUrl;imgEl.alt=file.name;
+ const remove=document.createElement('button');remove.type='button';remove.className='thumb-remove';remove.setAttribute('aria-label','Видалити '+file.name);remove.textContent='×';
+ imgEl.onclick=()=>select(it);remove.onclick=e=>{e.stopPropagation();removeItem(it)};thumb.onclick=()=>select(it);thumb.append(imgEl,remove);
+ it.thumb=thumb;it.thumbUrl=thumbUrl;$('thumbs').append(thumb);items.push(it);process(it);select(it)}}
 $('open').onchange=async e=>{await addFiles(e.target.files);e.target.value=''};
 ondragover=e=>e.preventDefault();ondrop=e=>{e.preventDefault();addFiles([...e.dataTransfer.files].filter(f=>f.type.startsWith('image/')))};
 onpaste=e=>addFiles(e.clipboardData.files);
