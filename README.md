@@ -11,4 +11,5 @@ Settings → Pages → Source: **GitHub Actions**, далі push у гілку `
 
 ## Сторонні компоненти
 - ONNX Runtime Web, ліцензія MIT
+- Модель збільшення Real-ESRGAN general x4v3 (SRVGGNetCompact, BSD-3-Clause), ONNX-версія з Hugging Face; хеш перевіряється під час збірки
 - Модель ISNet general-use ([DIS](https://github.com/xuebinqin/DIS), Apache-2.0), файл із релізів [rembg](https://github.com/danielgatis/rembg)

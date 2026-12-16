@@ -41,7 +41,7 @@ aside{grid-column:1;grid-row:4;max-height:30dvh;border:0;border-radius:24px 24px
 <header><b><img src="icon-192.png" alt="" width="30" height="30">Виріз</b><div id="thumbs"></div><label class="file">+ Фото<input id="open" type="file" multiple accept="image/png,image/jpeg,image/webp" hidden></label>
 <select id="fmt"><option value="png">PNG</option><option value="jpeg">JPG</option><option value="webp">WebP</option></select>
 <button id="save" class="primary">Зберегти</button><button id="all">Завантажити всі</button></header>
-<nav><button data-tab="brush" aria-pressed="true">Пензель</button><button data-tab="bg">Фон</button><button data-tab="crop">Кадр</button><button data-tab="tone">Колір</button><button data-tab="file">Файл</button></nav>
+<nav><button data-tab="brush" aria-pressed="true">Пензель</button><button data-tab="bg">Фон</button><button data-tab="crop">Кадр</button><button data-tab="tone">Колір</button><button data-tab="up">Якість</button><button data-tab="file">Файл</button></nav>
 <main><div id="empty"><picture><source media="(prefers-reduced-motion: reduce)" srcset="hero.png"><img src="hero.gif" alt="Фото, з якого вирізають силует ножицями" width="640" height="360"></picture><h2>Вирізати фон з фото</h2><p>Усе відбувається на вашому пристрої: фото нікуди не надсилаються.</p><label class="file primary">Обрати фото<input type="file" id="open2" accept="image/png,image/jpeg,image/webp" multiple hidden></label></div><canvas id="view" width="640" height="400" hidden></canvas></main>
 <aside><div id="status" role="status">Додайте фото: фон прибереться сам.</div>
 <section id="brush"><h3>Кисть</h3><div><button id="smart" aria-pressed="true">ШІ-кисть</button> <button id="manual">Ручна</button></div><p id="smarthint" style="color:var(--mut);font-size:13px">Клацніть або проведіть по області — ШІ-маска визначить об’єкт, а кисть точково відновить або прибере його межу.</p><label id="tolrow">Чутливість <input id="tol" type="range" min="5" max="120" value="40"></label><button id="add" aria-pressed="true">Додати</button> <button id="erase">Прибрати</button>
@@ -52,7 +52,13 @@ aside{grid-column:1;grid-row:4;max-height:30dvh;border:0;border-radius:24px 24px
 <section id="crop" hidden><h3>Кадр</h3><select id="ratio"><option value="0">Оригінал</option><option value="1">1:1</option><option value="0.8">4:5</option><option value="1.5">3:2</option><option value="1.7778">16:9</option></select> <button id="rot">Повернути на 90°</button> <button id="flip">Віддзеркалити</button>
 <h3>Шаблони</h3><button data-t="1000,1000,8,#ffffff">Меню 1:1, білий</button> <button data-t="1080,1350,8,#ffffff">Instagram 4:5</button> <button data-t="1200,900,5,">Прозорий 4:3</button> <button data-t=",,0,">Без шаблону</button>
 <label>Ширина, px <input id="tw" type="number" min="1" max="8000"></label><label>Висота, px <input id="th" type="number" min="1" max="8000"></label><label>Відступ, % <input id="padv" type="range" min="0" max="30" value="8"></label><p>Результат:</p><canvas id="prev" style="max-width:100%;border:1px solid #ddd"></canvas></section>
-<section id="tone" hidden><h3>Колір</h3><button id="tasty" class="primary">Апетитно</button> <button id="plain">Без змін</button><label>Яскравість <input id="bri" type="range" min="-50" max="50" value="0"></label><label>Контраст <input id="con" type="range" min="-50" max="50" value="0"></label><label>Насиченість <input id="sat" type="range" min="-50" max="50" value="0"></label><label>Тепло <input id="warm" type="range" min="-50" max="50" value="0"></label></section><section id="file" hidden><h3>Файл</h3><label>Формат <select id="fmt2"><option value="png">PNG (прозорий)</option><option value="jpeg">JPG</option><option value="webp">WebP</option></select></label><button id="share" class="primary" hidden>Поділитися / зберегти у Фото</button> <button id="all2">Зберегти всі (ZIP)</button></section><p><button id="reset">Скинути все</button> <button id="retry">Обробити знову</button></p><small>Колесо: масштаб. Пробіл: рука. [ ]: розмір пензля. E / R: стерти / повернути. 0: вписати. Ctrl+S: зберегти. На сенсорі: два пальці.</small></aside>
+<section id="tone" hidden><h3>Колір</h3><button id="tasty" class="primary">Апетитно</button> <button id="plain">Без змін</button><label>Яскравість <input id="bri" type="range" min="-50" max="50" value="0"></label><label>Контраст <input id="con" type="range" min="-50" max="50" value="0"></label><label>Насиченість <input id="sat" type="range" min="-50" max="50" value="0"></label><label>Тепло <input id="warm" type="range" min="-50" max="50" value="0"></label></section><section id="up" hidden><h3>Якість і розмір</h3><p id="upinfo" style="color:var(--mut);font-size:13px"></p>
+<label>Збільшити в <select id="upf"><option value="2">2×</option><option value="4">4×</option></select></label>
+<label>Метод <select id="upm"><option value="ai">AI: чіткіші деталі</option><option value="fast">Швидкий</option></select></label>
+<label>Різкість (швидкий метод) <input id="ups" type="range" min="0" max="100" value="30"></label>
+<button id="upgo" class="primary">Покращити та збільшити</button> <button id="upundo">Повернути початкове</button>
+<p style="color:var(--mut);font-size:13px">AI працює на вашому пристрої й може тривати хвилину. Для фото понад 4 МП доступний лише швидкий метод.</p></section>
+<section id="file" hidden><h3>Файл</h3><label>Формат <select id="fmt2"><option value="png">PNG (прозорий)</option><option value="jpeg">JPG</option><option value="webp">WebP</option></select></label><button id="share" class="primary" hidden>Поділитися / зберегти у Фото</button> <button id="all2">Зберегти всі (ZIP)</button></section><p><button id="reset">Скинути все</button> <button id="retry">Обробити знову</button></p><small>Колесо: масштаб. Пробіл: рука. [ ]: розмір пензля. E / R: стерти / повернути. 0: вписати. Ctrl+S: зберегти. На сенсорі: два пальці.</small></aside>
 <footer hidden><button id="undo" aria-label="Скасувати">↶</button><button id="redo" aria-label="Повторити">↷</button><button id="compare" aria-label="До / після">◧</button><button id="pan" aria-label="Рука">✥</button><button id="zout" aria-label="Зменшити">−</button><button id="fit" aria-label="Вписати">⤢</button><button id="zin" aria-label="Збільшити">+</button></footer><div id="toast" role="status" hidden></div><input id="wipe" type="range" min="2" max="98" value="50" aria-label="До і після" hidden><div id="ring" style="position:fixed;pointer-events:none;border:1.5px solid #e8650a;border-radius:50%;transform:translate(-50%,-50%)" hidden></div>
 <script src="ort/ort.wasm.min.js"></script><script src="ai.js"></script>
 <script>
@@ -89,7 +95,7 @@ const schedule=()=>raf||(raf=requestAnimationFrame(()=>{raf=0;render()}));
 function render(){if(!cur)return;const{width:w,height:h}=cur.img;view.width=w;view.height=h;ctx.drawImage(compose(cur),0,0);
  const[a,b,c,d]=box(cur);ctx.fillStyle='#0008';ctx.beginPath();ctx.rect(0,0,w,h);ctx.rect(a,b,c,d);ctx.fill('evenodd');if(wipeOn){const k=$('wipe').value/100*w;ctx.save();ctx.beginPath();ctx.rect(0,0,k,h);ctx.clip();ctx.clearRect(0,0,w,h);ctx.drawImage(cur.img,0,0);ctx.restore();ctx.fillStyle='#fff';ctx.fillRect(k-2,0,4,h)}size();if(!last)preview()}
 function fit(){if(!cur)return;const m=view.parentElement;z=Math.min(1,(m.clientWidth-24)/cur.img.width,(m.clientHeight-84)/cur.img.height);size()}
-function select(it){cur=it;document.querySelector("footer").hidden=false;view.hidden=false;$('empty').hidden=true;for(const i of items)i.thumb.className=i===it?'on':'';render();fit();say(it.state)}
+function select(it){cur=it;if(typeof upInfo=='function')upInfo();document.querySelector("footer").hidden=false;view.hidden=false;$('empty').hidden=true;for(const i of items)i.thumb.className=i===it?'on':'';render();fit();say(it.state)}
 function process(it){it.queued=true;const status=t=>{it.state=t;if(it===cur)say(t)};status('У черзі на обробку…');
  queue=queue.then(async()=>{if(it.removed){it.queued=false;return}document.body.classList.add('busy');self.onModelProgress=p=>status('Завантажую модель: '+p+'% (лише вперше)');status('Прибираю фон… перший запуск триває довше.');
   try{const m=await predict(it.img),t=make(it.mask.width,it.mask.height).getContext('2d');
@@ -134,6 +140,26 @@ onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.code=='KeyZ'){e.preventDefault();e.sh
 for(const m of['add','erase'])$(m).onclick=()=>{mode=m;for(const k of['add','erase'])$(k).setAttribute('aria-pressed',k==m)};
 function kind(sm){smart=sm;$('smart').setAttribute('aria-pressed',sm);$('manual').setAttribute('aria-pressed',!sm);$('tolrow').hidden=$('smarthint').hidden=!sm}
 $('smart').onclick=()=>kind(true);$('manual').onclick=()=>kind(false);
+const toCanvas=i=>{const c=make(i.width,i.height);c.getContext('2d').drawImage(i,0,0);return c};
+function scaleTo(src,w,h){const c=make(w,h),x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,w,h);return c}
+function classic(src,f){let c=toCanvas(src);for(let k=f;k>1;k/=2)c=scaleTo(c,c.width*2,c.height*2);const a=$('ups').value/100;if(!a)return c;
+ const x=c.getContext('2d'),{width:w,height:h}=c,d=x.getImageData(0,0,w,h),o=d.data,s0=o.slice();
+ for(let y=1;y<h-1;y++)for(let i=1;i<w-1;i++){const p=(y*w+i)*4;for(let j=0;j<3;j++)o[p+j]=s0[p+j]*(1+4*a)-a*(s0[p+j-4]+s0[p+j+4]+s0[p+j-w*4]+s0[p+j+w*4])}
+ x.putImageData(d,0,0);return c}
+function upInfo(){if(!cur)return;const f=+$('upf').value;$('upinfo').textContent=`Зараз ${cur.img.width}×${cur.img.height}. Буде ${cur.img.width*f}×${cur.img.height*f}.`}
+async function enhance(){if(!cur||!cur.done)return say('Зачекайте, поки фото оброблено.');const it=cur,W=it.img.width,H=it.img.height;let f=+$('upf').value;
+ if(W*H*f*f>16e6){const m=Math.floor(Math.sqrt(16e6/(W*H)));if(m<2)return say('Фото вже завелике для збільшення на цьому пристрої.');f=m>=4?4:2;say('Збільшую лише в '+f+'×: більше пристрій не потягне.')}
+ $('upgo').disabled=true;document.body.classList.add('busy');let big;
+ try{if($('upm').value=='ai'&&W*H<=4e6){try{const four=await upscale4(toCanvas(it.img),p=>say('Покращую: '+p+'%'));big=f==4?four:scaleTo(four,W*f,H*f)}
+   catch(e){if(!/missing/.test(String(e.message)))throw e;say('AI-модель недоступна: використано швидкий метод.');big=classic(it.img,f)}}
+  else{if($('upm').value=='ai')say('Фото понад 4 МП: використано швидкий метод.');big=classic(it.img,f)}
+  it.orig||(it.orig={img:it.img,mask:it.mask,ai:it.ai});const nw=big.width,nh=big.height;
+  if(it.ai){const t={mask:make(W,H)};put(t,it.ai);it.ai=alpha({mask:scaleTo(t.mask,nw,nh)})}
+  it.mask=scaleTo(it.mask,nw,nh);it.img=big;it.undo=[];it.redo=[];it.turns=1;if(it===cur){render();fit();upInfo()}say('Готово: '+nw+'×'+nh)}
+ catch(e){say('Не вдалося збільшити: '+String(e.message||e))}
+ document.body.classList.remove('busy');$('upgo').disabled=false}
+$('upgo').onclick=enhance;$('upf').oninput=upInfo;
+$('upundo').onclick=()=>{if(cur&&cur.orig){Object.assign(cur,cur.orig,{orig:null,undo:[],redo:[]});render();fit();upInfo();say('Початкове фото повернуто')}};
 function removeItem(it){const i=items.indexOf(it);if(i<0)return;it.removed=true;items.splice(i,1);it.wrap.remove();trash={it,i};
  if(cur===it){if(items.length)select(items[Math.min(i,items.length-1)]);else{cur=null;view.hidden=true;$('empty').hidden=false;document.querySelector('footer').hidden=true;wipeOn=false;$('wipe').hidden=true;$('compare').setAttribute('aria-pressed',false)}}
  say('Фото видалено. Торкніться, щоб повернути.');clearTimeout(toastT);toastT=setTimeout(()=>{$('toast').hidden=true;trash=null},6000)}
