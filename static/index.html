@@ -38,6 +38,42 @@ aside{grid-column:1;grid-row:4;max-height:30dvh;border:0;border-radius:24px 24px
 .th .x::after{content:"";position:absolute;inset:-9px}.th:hover .x,.th:focus-within .x{opacity:1;transform:none}@media(hover:none){.th .x{opacity:1;transform:none}}
 @media(max-width:900px){nav button{font-size:13.5px}}
 .seg{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 18px}.seg button{flex:1;min-width:140px}
+body{grid-template:auto minmax(0,1fr) / 84px minmax(0,1fr) 300px}
+header{grid-column:1/4}
+main{grid-column:2;grid-row:2;padding:12px 12px 100px}
+nav{position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;grid-column:auto;grid-row:auto;flex-direction:row;justify-content:center;gap:4px;width:max-content;max-width:calc(100vw - 20px);padding:7px;border:1px solid var(--ln);border-radius:24px;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);box-shadow:var(--sh)}
+nav button{flex:1;min-width:68px;min-height:60px;padding:5px 8px;border:0;background:transparent;display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mut)}
+nav button::before{font-size:20px;line-height:1.1;color:var(--ink)}
+nav button[data-tab=brush]::before{content:"✎"}nav button[data-tab=bg]::before{content:"▧"}nav button[data-tab=crop]::before{content:"⌗"}nav button[data-tab=tone]::before{content:"◐"}nav button[data-tab=up]::before{content:"✦"}nav button[data-tab=file]::before{content:"⇧"}
+nav button[aria-pressed=true]{background:var(--tint);color:var(--o);border-radius:17px}
+nav button[aria-pressed=true]::before{color:var(--o)}
+aside{position:relative;left:auto;bottom:auto;transform:none;z-index:1;grid-column:3;grid-row:2;width:auto;height:100%;max-height:none;padding:14px 16px 20px;border:0;border-left:1px solid var(--ln);border-radius:0;background:var(--card);box-shadow:none;overflow:auto}
+.panel-head{position:sticky;top:-14px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:14px;margin:-14px -20px 10px;padding:14px 16px 10px 20px;background:var(--card);border-bottom:1px solid var(--ln)}
+.panel-head strong{font-size:18px}.panel-head #status{min-height:0;margin-top:2px;font-size:12px}
+.panel-close{width:38px;min-width:38px;height:38px;min-height:38px;padding:0;border-radius:50%;font-size:24px;color:var(--mut)}
+aside section h3:first-child{display:none}
+body.min aside{display:none}
+body.min{grid-template-columns:84px minmax(0,1fr)}
+body.min header{grid-column:1/-1}body.min main{grid-column:2}
+footer{position:fixed;top:calc(env(safe-area-inset-top) + 72px);right:314px;bottom:auto;z-index:4;margin:0}
+#wipe{position:fixed;left:18%;top:calc(env(safe-area-inset-top) + 72px);width:64%;z-index:3;margin:0}
+#toast{z-index:8}
+@media(max-width:900px){
+ body{grid-template:auto minmax(0,1fr) minmax(120px,calc(40dvh - 74px)) 74px / minmax(0,1fr);padding-bottom:0}
+ header{grid-column:1;flex-wrap:wrap;padding:max(8px,env(safe-area-inset-top)) 10px 8px}
+ #thumbs{order:9;width:100%}#fmt,#all{display:none}
+ main{grid-column:1;grid-row:2;padding:8px 8px 100px}
+ nav{left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));transform:none;width:auto;max-width:none;gap:2px;padding:5px;border-radius:21px}
+ nav button{min-width:0;min-height:56px;padding:5px 2px;font-size:11px}
+ aside{position:relative;left:auto;right:auto;bottom:auto;transform:none;grid-column:1;grid-row:3;width:auto;height:auto;max-height:none;padding:12px 16px 20px;border:0;border-top:1px solid var(--ln);border-radius:20px 20px 0 0;box-shadow:0 -8px 24px #12182118;overflow:auto}
+ .panel-head{top:-12px;margin:-12px -16px 8px;padding:12px 12px 9px 16px}
+ footer{top:calc(env(safe-area-inset-top) + 110px);right:10px;bottom:auto}
+ #wipe{left:12%;top:calc(env(safe-area-inset-top) + 8px);width:76%}
+ body.min{grid-template:auto minmax(0,1fr) 74px / minmax(0,1fr)}
+ body.min header{grid-column:1}body.min main{grid-column:1;grid-row:2}
+ body.min aside{display:none}
+}
+@media(max-width:420px){nav button{font-size:10px}nav button::before{font-size:18px}nav{gap:0;padding:4px}}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="favicon.png"><meta name="theme-color" content="#ff6a00"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <header><b><img src="icon-192.png" alt="" width="30" height="30">Виріз</b><div id="thumbs"></div><label class="file">+ Фото<input id="open" type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif" hidden></label>
@@ -45,7 +81,7 @@ aside{grid-column:1;grid-row:4;max-height:30dvh;border:0;border-radius:24px 24px
 <button id="save" class="primary">Зберегти</button><button id="all">Завантажити всі</button></header>
 <nav><button data-tab="brush" aria-pressed="true">Пензель</button><button data-tab="bg">Фон</button><button data-tab="crop">Кадр</button><button data-tab="tone">Колір</button><button data-tab="up">Якість</button><button data-tab="file">Формат</button></nav>
 <main><div id="empty"><picture><source media="(prefers-reduced-motion: reduce)" srcset="hero.png"><img src="hero.gif" alt="Фото, з якого вирізають силует ножицями" width="640" height="360"></picture><h2>Що зробити з фото?</h2><p>Усе відбувається на вашому пристрої: фото нікуди не надсилаються.</p><div class="seg"><button id="modeCut" aria-pressed="true">Вирізати фон</button><button id="modeKeep" aria-pressed="false">Лише покращити якість</button></div><label class="file primary">Обрати фото<input type="file" id="open2" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif" multiple hidden></label></div><canvas id="view" width="640" height="400" hidden></canvas></main>
-<aside><div id="status" role="status">Додайте фото: фон прибереться сам.</div>
+<aside><div class="panel-head"><div><strong id="panel-title">Пензель</strong><div id="status" role="status">Додайте фото: фон прибереться сам.</div></div><button id="panel-close" class="panel-close" type="button" aria-label="Закрити панель">×</button></div>
 <section id="brush"><h3>Пензель</h3><div><button id="ai" aria-pressed="true">AI-пензель</button> <button id="smart">За кольором</button> <button id="manual">Ручна</button></div><p id="smarthint" style="color:var(--mut);font-size:13px">Клацніть по ділянці: виділиться схожа за кольором область у межах кола. Це не нейромережа, тому на складних фото краще ручна.</p><label id="tolrow">Чутливість <input id="tol" type="range" min="5" max="120" value="40"></label><button id="add">Повернути</button> <button id="erase" aria-pressed="true">Стерти</button>
 <label>Розмір, % <input id="size" type="range" min="1" max="50" value="8"></label><label>Жорсткість, % <input id="hard" type="range" min="0" max="100" value="80"></label>
 <h3>Край</h3><label>Сила: <span id="pv">4</span> px <input id="power" type="range" min="1" max="20" value="4"></label><button id="feather">Пом’якшити</button> <button id="halo">Прибрати ореол</button></section>
@@ -186,7 +222,8 @@ function removeItem(it){const i=items.indexOf(it);if(i<0)return;it.removed=true;
  say('Фото видалено. Торкніться, щоб повернути.');clearTimeout(toastT);toastT=setTimeout(()=>{$('toast').hidden=true;trash=null},6000)}
 $('toast').onclick=()=>{if(!trash)return;const{it,i}=trash;trash=null;it.removed=false;items.splice(i,0,it);$('thumbs').insertBefore(it.wrap,$('thumbs').children[i]||null);if(!it.done&&!it.queued)process(it);select(it);$('toast').hidden=true};
 addEventListener('keydown',e=>{if(e.code=='Delete'&&cur&&!e.target.matches('input,select'))removeItem(cur)});
-const tabs=[...document.querySelectorAll('nav button')];for(const t of tabs)t.onclick=()=>{const same=t.getAttribute('aria-pressed')=='true';document.body.classList.toggle('min',same&&!document.body.classList.contains('min'));if(!same)document.body.classList.remove('min');for(const o of tabs){o.setAttribute('aria-pressed',o===t);$(o.dataset.tab).hidden=o!==t}preview();formatInfo();setTimeout(fit,0)};
+const tabs=[...document.querySelectorAll('nav button')];for(const t of tabs)t.onclick=()=>{const same=t.getAttribute('aria-pressed')=='true';document.body.classList.toggle('min',same&&!document.body.classList.contains('min'));if(!same)document.body.classList.remove('min');$('panel-title').textContent=t.textContent;for(const o of tabs){o.setAttribute('aria-pressed',o===t);$(o.dataset.tab).hidden=o!==t}preview();formatInfo();setTimeout(fit,0)};
+$('panel-close').onclick=()=>document.body.classList.add('min');
 for(const id of['kind','c1','c2','blur','ratio','shadow','tw','th','padv'])$(id).oninput=render;
 $('bgfile').onchange=async e=>{if(!e.target.files[0])return;bgImg=await createImageBitmap(e.target.files[0]);$('kind').value='image';render()};
 function turn(s){const c=make(s.height,s.width),x=c.getContext('2d');x.translate(s.height,0);x.rotate(Math.PI/2);x.drawImage(s,0,0);return c}
