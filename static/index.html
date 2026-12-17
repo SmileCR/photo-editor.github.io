@@ -178,6 +178,7 @@ for(const m of['add','erase'])$(m).onclick=()=>{mode=m;for(const k of['add','era
 const HINTS={ai:'Клацніть по предмету чи його частині: AI виділить її цілком. Перший клік довший: фото аналізується один раз.',color:'Клацніть по ділянці: виділиться схожа за кольором область у межах кола. Для простих однотонних місць.',manual:''};
 function setBrush(k){brushKind=k;smart=k=='color';for(const[id,n]of[['ai','ai'],['smart','color'],['manual','manual']])$(id).setAttribute('aria-pressed',n==k);$('tolrow').hidden=k!='color';$('smarthint').textContent=HINTS[k];$('smarthint').hidden=!HINTS[k];if(k=='ai')$('ring').hidden=true}
 $('ai').onclick=()=>setBrush('ai');$('smart').onclick=()=>setBrush('color');$('manual').onclick=()=>setBrush('manual');setBrush('ai');
+if(matchMedia('(max-width: 900px)').matches)document.body.classList.add('min');
 async function samClick(x,y){if(samBusy||!cur)return;samBusy=true;const it=cur;document.body.classList.add('busy');
  try{if(!it.emb||it.emb.img!==it.img){say('Завантажую та запускаю AI-пензель: лише вперше, потрібно трохи часу…');const E=await samEmbed(it.img);it.emb={...E,img:it.img}}
   const E=it.emb,m=await samMask(E,x,y),tc=make(E.w,E.h),tx=tc.getContext('2d'),td=tx.createImageData(E.w,E.h);
