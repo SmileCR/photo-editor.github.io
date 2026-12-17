@@ -1,0 +1,146 @@
+{
+  "prototype": "run-length typed-array deltas versus full-state snapshots",
+  "dimensions": {
+    "width": 1024,
+    "height": 1024,
+    "alphaBytes": 1048576,
+    "alphaPlusRGBBytes": 5242880
+  },
+  "memoryEstimateAt16MP": {
+    "alphaSnapshotPerOperationBytes": 16000000,
+    "alphaSnapshot20OperationsBytes": 320000000,
+    "alphaPlusRGBSnapshotPerOperationBytes": 80000000,
+    "alphaPlusRGBSnapshot20OperationsBytes": 1600000000
+  },
+  "cases": [
+    {
+      "label": "small brush stroke",
+      "changedBytes": 1024,
+      "result": {
+        "snapshot": {
+          "retainedBytes": 1048576,
+          "commitMs": 0.17949999868869781,
+          "undoMs": 0.13169999420642853,
+          "redoMs": 0.13050000369548798
+        },
+        "delta": {
+          "retainedBytes": 2304,
+          "commitMs": 1.7018000036478043,
+          "undoMs": 0.032300010323524475,
+          "redoMs": 0.004800006747245789
+        }
+      }
+    },
+    {
+      "label": "large brush stroke",
+      "changedBytes": 210000,
+      "result": {
+        "snapshot": {
+          "retainedBytes": 1048576,
+          "commitMs": 0.15360000729560852,
+          "undoMs": 0.1226000040769577,
+          "redoMs": 0.13910000026226044
+        },
+        "delta": {
+          "retainedBytes": 423360,
+          "commitMs": 1.6970999985933304,
+          "undoMs": 0.0664999932050705,
+          "redoMs": 0.0640999972820282
+        }
+      }
+    },
+    {
+      "label": "dense erase",
+      "changedBytes": 285600,
+      "result": {
+        "snapshot": {
+          "retainedBytes": 1048576,
+          "commitMs": 0.17069999873638153,
+          "undoMs": 0.13680000603199005,
+          "redoMs": 0.15039999783039093
+        },
+        "delta": {
+          "retainedBytes": 574560,
+          "commitMs": 1.5480999946594238,
+          "undoMs": 0.0421999990940094,
+          "redoMs": 0.0445999950170517
+        }
+      }
+    },
+    {
+      "label": "restore",
+      "changedBytes": 4081,
+      "result": {
+        "snapshot": {
+          "retainedBytes": 1048576,
+          "commitMs": 0.17110000550746918,
+          "undoMs": 0.12139999866485596,
+          "redoMs": 0.13050000369548798
+        },
+        "delta": {
+          "retainedBytes": 40810,
+          "commitMs": 2.024199992418289,
+          "undoMs": 0.09849999845027924,
+          "redoMs": 0.09780000150203705
+        }
+      }
+    },
+    {
+      "label": "edge refinement",
+      "changedBytes": 12634,
+      "result": {
+        "snapshot": {
+          "retainedBytes": 1048576,
+          "commitMs": 0.1469999998807907,
+          "undoMs": 0.12770000100135803,
+          "redoMs": 0.17520000040531158
+        },
+        "delta": {
+          "retainedBytes": 126340,
+          "commitMs": 2.8853999972343445,
+          "undoMs": 0.5347000062465668,
+          "redoMs": 0.3215000033378601
+        }
+      }
+    },
+    {
+      "label": "RGB halo removal",
+      "changedBytes": 43244,
+      "result": {
+        "snapshot": {
+          "retainedBytes": 5242880,
+          "commitMs": 0.6894000023603439,
+          "undoMs": 0.43620000779628754,
+          "redoMs": 0.453699991106987
+        },
+        "delta": {
+          "retainedBytes": 172976,
+          "commitMs": 10.76410000026226,
+          "undoMs": 0.2670000046491623,
+          "redoMs": 0.3457000106573105
+        }
+      }
+    }
+  ],
+  "twentyOperations": {
+    "label": "20 mixed alpha operations",
+    "result": {
+      "snapshot": {
+        "retainedBytes": 20971520,
+        "totalCommitMs": 4.558500036597252,
+        "meanUndoMs": 0.1360100008547306,
+        "meanRedoMs": 0.14605500027537346,
+        "maxUndoMs": 0.16429999470710754,
+        "maxRedoMs": 0.20000000298023224
+      },
+      "delta": {
+        "retainedBytes": 1074402,
+        "totalCommitMs": 45.59809997677803,
+        "meanUndoMs": 0.1253199979662895,
+        "meanRedoMs": 0.12998499870300292,
+        "maxUndoMs": 0.4100999981164932,
+        "maxRedoMs": 0.4015999883413315
+      }
+    }
+  }
+}

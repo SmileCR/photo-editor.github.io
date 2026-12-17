@@ -1,0 +1,25 @@
+{
+  "file": "working/dog_upscaled_16mp_derived.jpg",
+  "purpose": "Resolution stress fixture only; not a native-resolution photograph.",
+  "createdUtc": "2026-12-17T13:56:47.1250376Z",
+  "dimensions": {
+    "width": 4000,
+    "height": 4000,
+    "pixels": 16000000
+  },
+  "bytes": 1435679,
+  "sha256": "2302457B4FE421321D68A090CC029D96FD7F69CADB2836CF41140487F9C6FDBD",
+  "derivation": {
+    "sourceFile": "originals/backlit_golden_retriever.jpg",
+    "sourceUrl": "https://www.flickr.com/photos/90863480@N00/2446535769",
+    "creator": "theilr",
+    "sourceLicenseClaim": "CC BY-SA 2.0",
+    "licenseEvidence": "Openverse metadata; direct Flickr page returned creator only, license not confirmed during this pass.",
+    "sourceDimensions": {
+      "width": 1024,
+      "height": 1024
+    },
+    "transformation": "System.Drawing HighQualityBicubic upscale to 4000x4000, JPEG quality 88."
+  },
+  "distribution": "Local QA only. Do not distribute until source license provenance is confirmed directly."
+}
