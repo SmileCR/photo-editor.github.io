@@ -56,8 +56,11 @@ async function samEmbed(img){const{enc}=await samSessions(),r=1024/Math.max(img.
  x.drawImage(img,0,0,w,h);const d=x.getImageData(0,0,w,h).data,t=new Float32Array(3*1024*1024),mean=[.485,.456,.406],std=[.229,.224,.225];
  for(let y=0;y<h;y++)for(let i=0;i<w;i++){const src=(y*w+i)*4,dst=y*1024+i;for(let j=0;j<3;j++)t[j*1024*1024+dst]=(d[src+j]/255-mean[j])/std[j]}
  const o=await enc.run({pixel_values:new ort.Tensor('float32',t,[1,3,1024,1024])}),emb=Object.fromEntries(enc.outputNames.map(n=>[n,o[n]]));return{emb,r,w,h}}
-async function samMask(E,x,y){const{dec}=await samSessions(),f=(a,s)=>new ort.Tensor('float32',a,s),feeds={};
+async function samMask(E,points){if(!Array.isArray(points)||!points.length)throw Error('Для AI-штриха потрібна хоча б одна точка.');
+ const xy=new Float32Array(points.length*2),labels=new BigInt64Array(points.length);
+ points.forEach(([x,y,label],i)=>{if(!Number.isFinite(x)||!Number.isFinite(y)||(label!==0&&label!==1))throw Error('Некоректна підказка AI-штриха.');xy[i*2]=Math.max(0,Math.min(1024,x*E.r));xy[i*2+1]=Math.max(0,Math.min(1024,y*E.r));labels[i]=BigInt(label)});
+ const{dec}=await samSessions(),f=(a,s)=>new ort.Tensor('float32',a,s),feeds={};
  for(const[n,t]of Object.entries(E.emb))feeds[n]=f(new Float32Array(t.data),t.dims.slice());
- Object.assign(feeds,{input_points:f(new Float32Array([x*E.r,y*E.r]),[1,1,1,2]),input_labels:new ort.Tensor('int64',new BigInt64Array([1n]),[1,1,1]),input_boxes:f(new Float32Array(0),[1,0,4])});
+ Object.assign(feeds,{input_points:f(xy,[1,1,points.length,2]),input_labels:new ort.Tensor('int64',labels,[1,1,points.length]),input_boxes:f(new Float32Array(0),[1,0,4])});
  const o=await dec.run(feeds),scores=o.iou_scores.data;let best=0;for(let i=1;i<scores.length;i++)if(scores[i]>scores[best])best=i;
  const mask=o.pred_masks,h=mask.dims[mask.dims.length-2],w=mask.dims[mask.dims.length-1],start=best*h*w;return{data:mask.data.subarray(start,start+h*w),width:w,height:h}}
