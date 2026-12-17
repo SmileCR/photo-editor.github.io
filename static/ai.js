@@ -35,3 +35,15 @@ async function upscale4(src,onP){
   const tc=mk(ow,oh);tc.getContext('2d').putImageData(id,0,0);const cw=Math.min(T,W-tx),ch=Math.min(T,H-ty);
   ox.drawImage(tc,(tx-x0)*4,(ty-y0)*4,cw*4,ch*4,tx*4,ty*4,cw*4,ch*4);onP?.(Math.round(100*++n/total))}
  const m=mk(W*4,H*4),mx=m.getContext('2d');mx.imageSmoothingQuality='high';mx.drawImage(src,0,0,W*4,H*4);ox.globalCompositeOperation='destination-in';ox.drawImage(m,0,0);return out}
+
+let samP;
+async function samSessions(){samP??=(async()=>{
+ const get=async n=>{const c=self.caches?await caches.open('model-v1').catch(()=>null):null;let r=c&&await c.match(n);if(!r){r=await fetch(n);if(!r.ok)throw Error('sam missing');if(c)await c.put(n,r.clone()).catch(()=>{})}return new Uint8Array(await r.arrayBuffer())};
+ ort.env.wasm.wasmPaths=new URL('ort/',location.href).href;ort.env.wasm.numThreads=1;ort.env.wasm.proxy=true;
+ const enc=await ort.InferenceSession.create(await get('sam_encoder.onnx')),dec=await ort.InferenceSession.create(await get('sam_decoder.onnx'));return[enc,dec]})().catch(e=>{samP=null;throw e});return samP}
+async function samEmbed(img){const[enc]=await samSessions(),r=1024/Math.max(img.width,img.height),w=Math.round(img.width*r),h=Math.round(img.height*r),c=Object.assign(document.createElement('canvas'),{width:w,height:h}),x=c.getContext('2d');
+ x.drawImage(img,0,0,w,h);const d=x.getImageData(0,0,w,h).data,t=new Float32Array(w*h*3);for(let i=0;i<w*h;i++){t[i*3]=d[i*4];t[i*3+1]=d[i*4+1];t[i*3+2]=d[i*4+2]}
+ const o=await enc.run({[enc.inputNames[0]]:new ort.Tensor('float32',t,[h,w,3])});return{emb:o[enc.outputNames[0]],r,w,h}}
+async function samMask(E,x,y){const[,dec]=await samSessions(),f=(a,s)=>new ort.Tensor('float32',Float32Array.from(a),s);
+ const o=await dec.run({image_embeddings:E.emb,point_coords:f([x*E.r,y*E.r,0,0],[1,2,2]),point_labels:f([1,-1],[1,2]),mask_input:f(new Array(65536).fill(0),[1,1,256,256]),has_mask_input:f([0],[1]),orig_im_size:f([E.h,E.w],[2])});
+ return(o.masks||o[dec.outputNames[0]]).data}
