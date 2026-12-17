@@ -45,5 +45,5 @@ async function samEmbed(img){const[enc]=await samSessions(),r=1024/Math.max(img.
  x.drawImage(img,0,0,w,h);const d=x.getImageData(0,0,w,h).data,t=new Float32Array(w*h*3);for(let i=0;i<w*h;i++){t[i*3]=d[i*4];t[i*3+1]=d[i*4+1];t[i*3+2]=d[i*4+2]}
  const o=await enc.run({[enc.inputNames[0]]:new ort.Tensor('float32',t,[h,w,3])});return{emb:o[enc.outputNames[0]],r,w,h}}
 async function samMask(E,x,y){const[,dec]=await samSessions(),f=(a,s)=>new ort.Tensor('float32',Float32Array.from(a),s);
- const o=await dec.run({image_embeddings:E.emb,point_coords:f([x*E.r,y*E.r,0,0],[1,2,2]),point_labels:f([1,-1],[1,2]),mask_input:f(new Array(65536).fill(0),[1,1,256,256]),has_mask_input:f([0],[1]),orig_im_size:f([E.h,E.w],[2])});
+ const o=await dec.run({image_embeddings:f(E.emb.data,E.emb.dims),point_coords:f([x*E.r,y*E.r,0,0],[1,2,2]),point_labels:f([1,-1],[1,2]),mask_input:f(new Array(65536).fill(0),[1,1,256,256]),has_mask_input:f([0],[1]),orig_im_size:f([E.h,E.w],[2])});
  return(o.masks||o[dec.outputNames[0]]).data}
