@@ -52,7 +52,7 @@ aside{grid-column:3;grid-row:2;min-width:0;height:100%;padding:16px 18px 24px;ov
 .panel-head{position:sticky;top:-16px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-16px -18px 14px;padding:14px 14px 12px 18px;border-bottom:1px solid var(--line);background:var(--surface)}
 .panel-head strong{font-size:16px}
 .panel-head #status{margin-top:2px;color:var(--muted);font-size:12px}
-.panel-close{width:34px;min-width:34px;height:34px;min-height:34px;padding:0;border-radius:9px;color:var(--muted);font-size:20px}
+.panel-close{width:34px;min-width:34px;height:34px;min-height:34px;padding:0;border-radius:9px;color:var(--muted);font-size:20px;line-height:1}
 aside section h3{margin:18px 0 8px;font-size:13px;font-weight:650}
 aside section h3:first-child{display:none}
 aside label{display:block;margin:12px 0;color:var(--ink)}
@@ -73,7 +73,7 @@ footer{position:fixed;z-index:4;top:72px;right:336px;display:flex;gap:2px;paddin
 footer button{width:38px;min-width:38px;min-height:36px;padding:0;border:0;background:transparent;font-size:17px}
 footer button:hover{border:0;background:var(--surface-2)}
 #wipe{position:fixed;z-index:3;top:0;left:0;width:0;height:24px;margin:0;padding:0 6px;accent-color:var(--accent);filter:drop-shadow(0 1px 2px #0008)}
-#toast{position:fixed;z-index:8;top:calc(env(safe-area-inset-top) + 66px);left:50%;max-width:min(92vw,420px);padding:10px 14px;transform:translateX(-50%);border:1px solid var(--line);border-radius:12px;background:var(--ink);color:var(--surface);box-shadow:var(--shadow);text-align:center}
+#toast{position:fixed;z-index:8;top:calc(env(safe-area-inset-top) + 124px);left:50%;max-width:min(92vw,420px);padding:10px 14px;transform:translateX(-50%);border:1px solid var(--line);border-radius:12px;background:var(--ink);color:var(--surface);box-shadow:var(--shadow);text-align:center}
 #ring{z-index:7;border-color:var(--accent)!important}
 body.min aside{display:none}
 body.min{grid-template-columns:64px minmax(0,1fr)}
@@ -94,6 +94,7 @@ body.min main{grid-column:2}
  aside{grid-column:1;grid-row:3;height:auto;padding:12px 16px 20px;border:0;border-top:1px solid var(--line);background:var(--surface);scrollbar-width:thin}
  .panel-head{top:-12px;margin:-12px -16px 12px;padding:10px 12px 9px 16px}
  footer{top:calc(env(safe-area-inset-top) + 100px);right:10px}
+ #toast{top:calc(env(safe-area-inset-top) + 154px)}
  body.min{grid-template:auto minmax(0,1fr) calc(70px + env(safe-area-inset-bottom))/minmax(0,1fr)}
  body.min header,body.min main{grid-column:1}
  body.min main{grid-row:2}
@@ -115,6 +116,7 @@ body.min main{grid-column:2}
  nav button::before{font-size:17px}
  aside{grid-column:3;grid-row:2;padding:12px 14px}
  footer{top:64px;right:292px}
+ #toast{top:calc(env(safe-area-inset-top) + 112px)}
  body.min{grid-template:56px minmax(0,1fr)/52px minmax(0,1fr)}
  body.min header{grid-column:1/-1}
  body.min main{grid-column:2;grid-row:2}
